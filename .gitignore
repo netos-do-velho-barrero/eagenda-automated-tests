@@ -1,0 +1,84 @@
+# Build
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.VC.db
+*.VC.opendb
+
+# Rider / ReSharper
+.idea/
+_ReSharper*/
+*.DotSettings.user
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+
+# Cache
+*.cache
+*.lscache
+
+# Test Results
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# BenchmarkDotNet
+BenchmarkDotNet.Artifacts/
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# Publish
+publish/
+
+# IIS Express
+.vshost/
+.vshost.exe
+.vshost.exe.config
+
+# SQL Server LocalDB
+*.mdf
+*.ldf
+
+# Playwright
+playwright-report/
+test-results/
+blob-report/
+
+# Node.js (caso utilize frontend)
+node_modules/
+
+# Sistema Operacional
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# JetBrains
+.idea/
+
+# Arquivos temporários
+*.tmp
+*.temp
+
+# Certificados de desenvolvimento
+*.pfx
+
+# Arquivos de ambiente
+.env
+.env.*
+
+# Diretórios temporários
+tmp/
+temp/
