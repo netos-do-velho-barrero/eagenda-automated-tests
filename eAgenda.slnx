@@ -1,8 +1,13 @@
 <Solution>
   <Folder Name="/src/">
-    <Project Path="src/eAgenda.Dominio/eAgenda.Dominio.csproj" />
     <Project Path="src/eAgenda.Aplicacao/eAgenda.Aplicacao.csproj" />
+    <Project Path="src/eAgenda.Dominio/eAgenda.Dominio.csproj" />
     <Project Path="src/eAgenda.Infra/eAgenda.Infra.csproj" />
     <Project Path="src/eAgenda.WebApp/eAgenda.WebApp.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/eAgenda.Testes.E2E/eAgenda.Testes.E2E.csproj" Id="147fc9dc-f4f7-4464-8791-e80dbfb03360" />
+    <Project Path="tests/eAgenda.Testes.Integracao/eAgenda.Testes.Integracao.csproj" Id="5cffe3aa-fa15-4c7a-9937-6936e65a98cd" />
+    <Project Path="tests/eAgenda.Testes.Unidade/eAgenda.Testes.Unidade.csproj" Id="59fa4062-38db-4467-9b0d-63be4520f1a9" />
   </Folder>
 </Solution>
