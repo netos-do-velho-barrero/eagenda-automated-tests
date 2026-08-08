@@ -9,11 +9,11 @@ using eAgenda.Infra.Compartilhado.Orm;
 
 #nullable disable
 
-namespace eAgenda.Infra.Compartilhado.Orm.Migrations
+namespace eAgenda.Infra.Migrations
 {
     [DbContext(typeof(EAgendaDbContext))]
-    [Migration("20260706183654_Add_TBDespesa")]
-    partial class Add_TBDespesa
+    [Migration("20260807224953_InitialCreate")]
+    partial class InitialCreate
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -49,6 +49,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id")
                         .HasName("PK_TBCategoria");
@@ -93,6 +96,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                     b.Property<int>("Tipo")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id")
                         .HasName("PK_TBCompromisso");
 
@@ -129,6 +135,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id")
                         .HasName("PK_TBContato");
 
@@ -159,6 +168,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                     b.Property<int>("FormaPagamento")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<decimal>("Valor")
                         .HasColumnType("decimal(18, 2)");
 
@@ -166,6 +178,64 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                         .HasName("PK_TBDespesa");
 
                     b.ToTable("TBDespesa", (string)null);
+                });
+
+            modelBuilder.Entity("eAgenda.Dominio.Modulos.ModuloTarefa.ItemTarefa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Concluido")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("TarefaId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id")
+                        .HasName("PK_TBItemTarefa");
+
+                    b.HasIndex("TarefaId");
+
+                    b.ToTable("TBItemTarefa", (string)null);
+                });
+
+            modelBuilder.Entity("eAgenda.Dominio.Modulos.ModuloTarefa.Tarefa", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("Concluida")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("DataConclusao")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("DataCriacao")
+                        .HasColumnType("date");
+
+                    b.Property<int>("PercentualConcluido")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Prioridade")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.HasKey("Id")
+                        .HasName("PK_TBTarefa");
+
+                    b.ToTable("TBTarefa", (string)null);
                 });
 
             modelBuilder.Entity("TBDespesaCategoria", b =>
@@ -192,6 +262,21 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                         .HasConstraintName("FK_TBCompromisso_TBContato");
 
                     b.Navigation("Contato");
+                });
+
+            modelBuilder.Entity("eAgenda.Dominio.Modulos.ModuloTarefa.ItemTarefa", b =>
+                {
+                    b.HasOne("eAgenda.Dominio.Modulos.ModuloTarefa.Tarefa", null)
+                        .WithMany("Itens")
+                        .HasForeignKey("TarefaId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired()
+                        .HasConstraintName("FK_TBItemTarefa_TBTarefa");
+                });
+
+            modelBuilder.Entity("eAgenda.Dominio.Modulos.ModuloTarefa.Tarefa", b =>
+                {
+                    b.Navigation("Itens");
                 });
 #pragma warning restore 612, 618
         }

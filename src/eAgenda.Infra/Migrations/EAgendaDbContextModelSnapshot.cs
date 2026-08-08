@@ -8,7 +8,7 @@ using eAgenda.Infra.Compartilhado.Orm;
 
 #nullable disable
 
-namespace eAgenda.Infra.Compartilhado.Orm.Migrations
+namespace eAgenda.Infra.Migrations
 {
     [DbContext(typeof(EAgendaDbContext))]
     partial class EAgendaDbContextModelSnapshot : ModelSnapshot
@@ -46,6 +46,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id")
                         .HasName("PK_TBCategoria");
@@ -90,6 +93,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                     b.Property<int>("Tipo")
                         .HasColumnType("int");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id")
                         .HasName("PK_TBCompromisso");
 
@@ -126,6 +132,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id")
                         .HasName("PK_TBContato");
 
@@ -155,6 +164,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
 
                     b.Property<int>("FormaPagamento")
                         .HasColumnType("int");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Valor")
                         .HasColumnType("decimal(18, 2)");
@@ -213,6 +225,9 @@ namespace eAgenda.Infra.Compartilhado.Orm.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id")
                         .HasName("PK_TBTarefa");

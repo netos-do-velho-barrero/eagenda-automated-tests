@@ -6,6 +6,7 @@ namespace eAgenda.Dominio.Modulos.ModuloContato;
 public class Contato : EntidadeBase<Contato>
 {
     public string Nome { get; set; } = string.Empty;
+    public Guid UserId { get; set; }
     public string Email { get; set; } = string.Empty;
     public string Telefone { get; set; } = string.Empty;
     public string? Cargo { get; set; }
