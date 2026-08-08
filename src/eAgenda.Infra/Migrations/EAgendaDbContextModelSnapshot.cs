@@ -47,9 +47,6 @@ namespace eAgenda.Infra.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.HasKey("Id")
                         .HasName("PK_TBCategoria");
 
@@ -92,9 +89,6 @@ namespace eAgenda.Infra.Migrations
 
                     b.Property<int>("Tipo")
                         .HasColumnType("int");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id")
                         .HasName("PK_TBCompromisso");
@@ -165,9 +159,6 @@ namespace eAgenda.Infra.Migrations
                     b.Property<int>("FormaPagamento")
                         .HasColumnType("int");
 
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
-
                     b.Property<decimal>("Valor")
                         .HasColumnType("decimal(18, 2)");
 
@@ -225,9 +216,6 @@ namespace eAgenda.Infra.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id")
                         .HasName("PK_TBTarefa");
