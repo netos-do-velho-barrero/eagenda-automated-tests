@@ -34,6 +34,12 @@ public sealed class TestApplicationFactory : WebApplicationFactory<Program>
         builder.ConfigureAppConfiguration((context, config) =>
         {
             config.AddUserSecrets<Program>();
+
+            // Fornece uma chave de licença dummy para ignorar a validação do NewRelic/Serilog
+            config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Logging:NewRelic:LicenseKey"] = "chave-dummy-para-testes-e2e"
+            });
         });
 
         builder.ConfigureServices(services =>

@@ -33,18 +33,16 @@ public static class SerilogFactory
             .GetSection(NewRelicOptions.SectionName)
             .Get<NewRelicOptions>() ?? new NewRelicOptions();
 
-        if (string.IsNullOrWhiteSpace(newRelicOptions.LicenseKey))
+        // Em vez de dar throw, só anexa o NewRelic SE a LicenseKey estiver preenchida.
+        // Se estiver vazia (como no ambiente de testes ou dev local), ele ignora o NewRelic e segue o jogo.
+        if (!string.IsNullOrWhiteSpace(newRelicOptions.LicenseKey))
         {
-            throw new InvalidOperationException(
-                "A chave de licença do NewRelic não foi configurada. Configure Logging:NewRelic:LicenseKey."
+            loggerConfiguration.WriteTo.NewRelicLogs(
+                endpointUrl: newRelicOptions.EndpointUrl,
+                applicationName: newRelicOptions.ApplicationName,
+                licenseKey: newRelicOptions.LicenseKey
             );
         }
-
-        loggerConfiguration.WriteTo.NewRelicLogs(
-            endpointUrl: newRelicOptions.EndpointUrl,
-            applicationName: newRelicOptions.ApplicationName,
-            licenseKey: newRelicOptions.LicenseKey
-        );
 
         return loggerConfiguration.CreateLogger();
     }
