@@ -108,7 +108,7 @@ public class RepositorioTarefaEmOrmTests : RepositorioBaseEmOrmTests
     [TestMethod]
     public void SelecionarTodos_DeveOrdenarPorPrioridadeDecrescenteDataEText()
     {
-        // Arranjo (Criando 3 tarefas com diferentes prioridades)
+        // Arranjo
         Tarefa t1 = Builder<Tarefa>.CreateNew()
             .With(t => t.Prioridade = PrioridadeTarefa.Baixa)
             .With(t => t.Titulo = "Tarefa C")
@@ -127,11 +127,168 @@ public class RepositorioTarefaEmOrmTests : RepositorioBaseEmOrmTests
         // Ação
         List<Tarefa> resultado = repositorioTarefa.SelecionarTodos();
 
-        // Asserção (Deve retornar ordenado por Alta -> Normal -> Baixa)
+        // Asserção
         Assert.HasCount(3, resultado);
         Assert.AreEqual(PrioridadeTarefa.Alta, resultado[0].Prioridade);
         Assert.AreEqual(PrioridadeTarefa.Normal, resultado[1].Prioridade);
         Assert.AreEqual(PrioridadeTarefa.Baixa, resultado[2].Prioridade);
+    }
+
+    #endregion
+
+    #region Testes de Itens de Tarefa (ItemTarefa)
+
+    [TestMethod]
+    public void Cadastrar_ComItem_DevePersistirComSucesso()
+    {
+        ItemTarefa item = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 1").Build();
+        Tarefa tarefa = Builder<Tarefa>.CreateNew().Build();
+
+        tarefa.AdicionarItem(item);
+
+        repositorioTarefa.Cadastrar(tarefa);
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaEncontrada = repositorioTarefa.SelecionarPorId(tarefa.Id);
+
+        Assert.IsNotNull(tarefaEncontrada);
+        Assert.AreEqual(1, tarefaEncontrada.Itens.Count);
+        Assert.AreEqual("Item 1", tarefaEncontrada.Itens[0].Titulo);
+    }
+
+    [TestMethod]
+    public void Editar_ConcluirEObterPercentual_DeveAtualizarPersistencia()
+    {
+        ItemTarefa item1 = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 1").Build();
+        ItemTarefa item2 = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 2").Build();
+        Tarefa tarefa = Builder<Tarefa>.CreateNew().Build();
+
+        tarefa.AdicionarItem(item1);
+        tarefa.AdicionarItem(item2);
+        repositorioTarefa.Cadastrar(tarefa);
+
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaParaEditar = repositorioTarefa.SelecionarPorId(tarefa.Id);
+        Assert.IsNotNull(tarefaParaEditar);
+
+        // Atualiza o estado do item e utiliza o ciclo do domínio para recalcular o percentual
+        ItemTarefa itemParaConcluir = tarefaParaEditar.Itens[0];
+        itemParaConcluir.Concluido = true;
+
+        tarefaParaEditar.RemoverItem(itemParaConcluir.Id);
+        tarefaParaEditar.AdicionarItem(itemParaConcluir);
+
+        repositorioTarefa.Editar(tarefaParaEditar.Id, tarefaParaEditar);
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaEncontrada = repositorioTarefa.SelecionarPorId(tarefa.Id);
+
+        Assert.IsNotNull(tarefaEncontrada);
+        Assert.AreEqual(50.0m, tarefaEncontrada.PercentualConcluido);
+    }
+
+    [TestMethod]
+    public void Editar_ReabrirItem_DeveReduzirPercentualEPersistir()
+    {
+        ItemTarefa item = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 1").Build();
+        Tarefa tarefa = Builder<Tarefa>.CreateNew().Build();
+
+        item.Concluido = true;
+        tarefa.AdicionarItem(item);
+        repositorioTarefa.Cadastrar(tarefa);
+
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaParaEditar = repositorioTarefa.SelecionarPorId(tarefa.Id);
+        Assert.IsNotNull(tarefaParaEditar);
+
+        ItemTarefa itemParaReabrir = tarefaParaEditar.Itens[0];
+        itemParaReabrir.Concluido = false;
+
+        tarefaParaEditar.RemoverItem(itemParaReabrir.Id);
+        tarefaParaEditar.AdicionarItem(itemParaReabrir);
+
+        repositorioTarefa.Editar(tarefaParaEditar.Id, tarefaParaEditar);
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaEncontrada = repositorioTarefa.SelecionarPorId(tarefa.Id);
+
+        Assert.IsNotNull(tarefaEncontrada);
+        Assert.AreEqual(0.0m, tarefaEncontrada.PercentualConcluido);
+    }
+
+    [TestMethod]
+    public void Editar_RemoverItem_DeveRecalcularEPersistir()
+    {
+        ItemTarefa item1 = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 1").Build();
+        ItemTarefa item2 = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 2").Build();
+        Tarefa tarefa = Builder<Tarefa>.CreateNew().Build();
+
+        item1.Concluido = true;
+        tarefa.AdicionarItem(item1);
+        tarefa.AdicionarItem(item2);
+        repositorioTarefa.Cadastrar(tarefa);
+
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaParaEditar = repositorioTarefa.SelecionarPorId(tarefa.Id);
+        Assert.IsNotNull(tarefaParaEditar);
+
+        Guid idItemRemover = tarefaParaEditar.Itens.First(i => i.Titulo == "Item 2").Id;
+        tarefaParaEditar.RemoverItem(idItemRemover);
+
+        repositorioTarefa.Editar(tarefaParaEditar.Id, tarefaParaEditar);
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaEncontrada = repositorioTarefa.SelecionarPorId(tarefa.Id);
+
+        Assert.IsNotNull(tarefaEncontrada);
+        Assert.AreEqual(1, tarefaEncontrada.Itens.Count);
+        Assert.AreEqual(100.0m, tarefaEncontrada.PercentualConcluido);
+    }
+
+    [TestMethod]
+    public void Editar_AtualizarTituloDoItem_DevePersistirAlteracao()
+    {
+        ItemTarefa item = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Título Antigo").Build();
+        Tarefa tarefa = Builder<Tarefa>.CreateNew().Build();
+
+        tarefa.AdicionarItem(item);
+        repositorioTarefa.Cadastrar(tarefa);
+
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaParaEditar = repositorioTarefa.SelecionarPorId(tarefa.Id);
+        Assert.IsNotNull(tarefaParaEditar);
+
+        tarefaParaEditar.Itens[0].Titulo = "Título Novo";
+        repositorioTarefa.Editar(tarefaParaEditar.Id, tarefaParaEditar);
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaEncontrada = repositorioTarefa.SelecionarPorId(tarefa.Id);
+
+        Assert.IsNotNull(tarefaEncontrada);
+        Assert.AreEqual("Título Novo", tarefaEncontrada.Itens[0].Titulo);
+    }
+
+    [TestMethod]
+    public void SelecionarPorId_DeveCarregarItensAssociados()
+    {
+        ItemTarefa item1 = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 1").Build();
+        ItemTarefa item2 = Builder<ItemTarefa>.CreateNew().With(i => i.Titulo = "Item 2").Build();
+        Tarefa tarefa = Builder<Tarefa>.CreateNew().Build();
+
+        tarefa.AdicionarItem(item1);
+        tarefa.AdicionarItem(item2);
+        repositorioTarefa.Cadastrar(tarefa);
+
+        dbContext.ChangeTracker.Clear();
+
+        Tarefa? tarefaEncontrada = repositorioTarefa.SelecionarPorId(tarefa.Id);
+
+        Assert.IsNotNull(tarefaEncontrada);
+        Assert.AreEqual(2, tarefaEncontrada.Itens.Count);
     }
 
     #endregion
